@@ -1,0 +1,446 @@
+{
+  "entities": {
+    "SiteProfile": {
+      "title": "SiteProfile",
+      "description": "Primary hero, biography, facts, and public social links for the portfolio.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Portfolio owner name"
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "One-line role shown in hero"
+        },
+        "heroIntro": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 420,
+          "description": "Short introductory paragraph in the hero section"
+        },
+        "aboutBio": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Short biography text for the About section"
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Location fact"
+        },
+        "university": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "University fact"
+        },
+        "focus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Primary engineering focus fact"
+        },
+        "longTermInterest": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Long-term interest fact"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Public contact email"
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "GitHub profile URL"
+        },
+        "githubUsername": {
+          "type": "string",
+          "maxLength": 39,
+          "pattern": "^[a-zA-Z0-9-]{0,39}$",
+          "description": "GitHub username used to load live contributions, events, and repositories"
+        },
+        "featuredRepoNames": {
+          "type": "array",
+          "description": "Optional list of up to 6 GitHub repository names to highlight instead of latest non-fork repos"
+        },
+        "linkedinUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "LinkedIn profile URL"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp"
+        }
+      },
+      "required": [
+        "name",
+        "role",
+        "heroIntro",
+        "aboutBio",
+        "location",
+        "university",
+        "focus",
+        "longTermInterest",
+        "email",
+        "githubUrl",
+        "linkedinUrl",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A featured engineering project with image, tags, detail description, and links.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 360
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 3000
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "year": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "tags": {
+          "type": "array",
+          "description": "Up to 10 technology tags"
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 8 technical highlights shown in project detail view"
+        },
+        "liveUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "githubUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "order": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "description",
+        "role",
+        "year",
+        "imageUrl",
+        "tags",
+        "highlights",
+        "liveUrl",
+        "githubUrl",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Certification or credential entry filterable by issuer or category.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "issuer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "credentialUrl": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "isPlaceholder": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "issuer",
+        "category",
+        "date",
+        "imageUrl",
+        "credentialUrl",
+        "isPlaceholder",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Achievement or hackathon timeline item.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "date": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "isPlaceholder": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "organization",
+        "date",
+        "description",
+        "isPlaceholder",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Experience or internship timeline entry.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "organization": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "period": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "isPlaceholder": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "role",
+        "organization",
+        "period",
+        "location",
+        "description",
+        "isPlaceholder",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SkillGroup": {
+      "title": "SkillGroup",
+      "description": "Grouped technical skills by Backend, Frontend, Tools, or AI.",
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "enum": ["Backend", "Frontend", "Tools", "AI"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Up to 20 skill names in this category"
+        },
+        "order": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["category", "items", "order", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Visitor contact form submission readable only by the admin.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 3000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "read"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "email", "message", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteProfile/{profileId}": {
+      "schema": { "$ref": "#/entities/SiteProfile" },
+      "description": "Single public profile document (main) storing Hero, About, facts, and links."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio projects ordered by numeric order field."
+    },
+    "/certificates/{certificateId}": {
+      "schema": { "$ref": "#/entities/Certificate" },
+      "description": "Certificates grid items filterable by issuer and category."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Achievements and hackathons timeline entries."
+    },
+    "/experiences/{experienceId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Experience and internship timeline entries."
+    },
+    "/skillGroups/{skillGroupId}": {
+      "schema": { "$ref": "#/entities/SkillGroup" },
+      "description": "Grouped skills for Backend, Frontend, Tools, and AI."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private contact messages created by visitors and readable/manageable exclusively by admin."
+    }
+  }
+}
