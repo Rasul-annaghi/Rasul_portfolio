@@ -1,4 +1,4 @@
-export type SkillCategory = 'Backend' | 'Frontend' | 'Tools' | 'AI';
+export type SkillCategory = string;
 
 export const ADMIN_EMAIL = 'rasulannaghi@gmail.com';
 
@@ -12,8 +12,12 @@ export const BLUEPRINT_LIMITS = {
     university: 160,
     focus: 160,
     longTermInterest: 160,
+    languages: 160,
+    contactHeadline: 160,
     email: 120,
     url: 300,
+    photoUrl: 1000,
+    cvUrl: 400,
     githubUsername: 39,
     maxFeaturedRepos: 6,
     maxRepoName: 100,
@@ -42,6 +46,7 @@ export const BLUEPRINT_LIMITS = {
     title: 160,
     organization: 140,
     date: 40,
+    result: 80,
     description: 1000,
   },
   experience: {
@@ -50,8 +55,11 @@ export const BLUEPRINT_LIMITS = {
     period: 60,
     location: 120,
     description: 1200,
+    maxBullets: 8,
+    maxBulletLength: 300,
   },
   skillGroup: {
+    category: 80,
     maxItems: 20,
     maxItemLength: 160,
   },
@@ -73,6 +81,10 @@ export interface SiteProfile {
   university: string;
   focus: string;
   longTermInterest: string;
+  languages: string;
+  contactHeadline: string;
+  photoUrl: string;
+  cvUrl: string;
   email: string;
   githubUrl: string;
   githubUsername: string;
@@ -92,6 +104,7 @@ export interface ProjectItem {
   highlights: string[];
   liveUrl: string;
   githubUrl: string;
+  featured: boolean;
   order: number;
 }
 
@@ -112,6 +125,7 @@ export interface AchievementItem {
   title: string;
   organization: string;
   date: string;
+  result: string;
   description: string;
   isPlaceholder: boolean;
   order: number;
@@ -124,6 +138,7 @@ export interface ExperienceItem {
   period: string;
   location: string;
   description: string;
+  bullets: string[];
   isPlaceholder: boolean;
   order: number;
 }

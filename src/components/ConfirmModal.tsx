@@ -6,6 +6,7 @@ interface ConfirmModalProps {
   title: string;
   description: string;
   confirmLabel?: string;
+  busyLabel?: string;
   busy?: boolean;
   onCancel: () => void;
   onConfirm: () => void;
@@ -16,6 +17,7 @@ export function ConfirmModal({
   title,
   description,
   confirmLabel = 'Delete',
+  busyLabel = 'Deleting...',
   busy = false,
   onCancel,
   onConfirm,
@@ -80,7 +82,7 @@ export function ConfirmModal({
             disabled={busy}
             className="px-4 py-2 text-sm font-medium text-white bg-[#991B1B] hover:bg-[#7F1D1D] rounded-lg transition-colors disabled:opacity-50"
           >
-            {busy ? 'Deleting...' : confirmLabel}
+            {busy ? busyLabel : confirmLabel}
           </button>
         </div>
       </div>

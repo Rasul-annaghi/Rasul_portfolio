@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, X } from 'lucide-react';
 import type { CertificateItem } from '../types/portfolio';
-import { isSafeExternalUrl } from '../utils/portfolioLogic';
+import { getInitials, isSafeExternalUrl } from '../utils/portfolioLogic';
 import { SafeImage } from './SafeImage';
 
 interface CertificateLightboxProps {
@@ -30,6 +30,8 @@ export function CertificateLightbox({
     };
   }, [certificate, onClose]);
 
+  const hasImage = Boolean(certificate?.imageUrl.trim());
+
   return (
     <AnimatePresence>
       {certificate && (
@@ -52,14 +54,14 @@ export function CertificateLightbox({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="sticky top-0 z-10 flex items-center justify-between gap-4 px-6 py-4 bg-[#FAFAF7]/95 backdrop-blur-sm border-b border-[#E5E3DA]">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B6B65] tabular-nums">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B6B65] font-mono tabular-nums">
                 <span>{certificate.category}</span>
                 <span aria-hidden="true">·</span>
                 <span>{certificate.date}</span>
                 {certificate.isPlaceholder && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="text-[#1D4ED8] font-medium">Placeholder</span>
+                    <span className="font-sans text-[#1D4ED8] font-medium">Placeholder</span>
                   </>
                 )}
               </div>
@@ -74,17 +76,31 @@ export function CertificateLightbox({
             </div>
 
             <div className="p-6 sm:p-8">
-              <motion.div
-                layoutId={reducedMotion ? undefined : `cert-image-${certificate.id}`}
-                className="rounded-xl overflow-hidden border border-[#E5E3DA]"
-              >
-                <SafeImage
-                  src={certificate.imageUrl}
-                  alt={`${certificate.title} credential full view`}
-                  fallbackTitle={certificate.title}
-                  aspectClassName="aspect-[4/3]"
-                />
-              </motion.div>
+              {hasImage ? (
+                <motion.div
+                  layoutId={reducedMotion ? undefined : `cert-image-${certificate.id}`}
+                  className="rounded-xl overflow-hidden border border-[#E5E3DA]"
+                >
+                  <SafeImage
+                    src={certificate.imageUrl}
+                    alt={`${certificate.title} credential full view`}
+                    fallbackTitle={certificate.title}
+                    aspectClassName="aspect-[4/3]"
+                  />
+                </motion.div>
+              ) : (
+                <div className="rounded-xl border border-[#E5E3DA] bg-[#F3F2EC] p-8 flex items-center gap-5">
+                  <div className="w-16 h-16 rounded-2xl bg-white border border-[#E5E3DA] flex items-center justify-center font-display font-bold text-2xl text-[#111111] shrink-0">
+                    {getInitials(certificate.issuer || certificate.title)}
+                  </div>
+                  <div>
+                    <p className="section-eyebrow">Credential</p>
+                    <p className="mt-1 text-sm text-[#4B4B47]">
+                      Issued by {certificate.issuer} · {certificate.date}
+                    </p>
+                  </div>
+                </div>
+              )}
 
               <motion.div
                 initial={reducedMotion ? false : { opacity: 0, y: 10 }}
@@ -94,7 +110,7 @@ export function CertificateLightbox({
               >
                 <h2
                   id="cert-lightbox-title"
-                  className="font-display text-2xl sm:text-3xl font-normal tracking-tight text-[#111111]"
+                  className="font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#111111]"
                 >
                   {certificate.title}
                 </h2>
@@ -112,7 +128,7 @@ export function CertificateLightbox({
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </a>
                   ) : (
-                    <span className="text-xs text-[#6B6B65]">Credential link pending</span>
+                    <span className="text-xs text-[#6B6B65]">Verification link not added yet</span>
                   )}
 
                   <button

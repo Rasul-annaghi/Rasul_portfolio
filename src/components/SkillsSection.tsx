@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import { ArrowDown, ArrowUp, Edit3, Plus, Trash2 } from 'lucide-react';
 import type { SkillGroupItem } from '../types/portfolio';
 import { AnimatedCounter } from './AnimatedCounter';
-import { MaskedHeading } from './MaskedHeading';
+import { SectionHeader } from './SectionHeader';
 import { SkillsMarquee } from './SkillsMarquee';
 
 interface SkillsSectionProps {
@@ -44,48 +44,44 @@ export function SkillsSection({
     <section
       id="skills"
       aria-labelledby="skills-heading"
-      className="py-20 sm:py-28 border-b border-[#E5E3DA]"
+      className="py-20 sm:py-28 bg-[#FAFAF7] bg-pattern-dots border-b border-[#E5E3DA]"
     >
       <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
-          <div>
-            <div className="flex items-baseline gap-4">
-              <MaskedHeading
-                id="skills-heading"
+        <SectionHeader
+          sectionNumber="07"
+          eyebrow="Toolbox"
+          title="Skills"
+          headingId="skills-heading"
+          reducedMotion={reducedMotion}
+          className="mb-10"
+          meta={
+            <span className="text-xs text-[#6B6B65]">
+              <AnimatedCounter
+                value={flattenedSkills.length}
+                padZero
                 reducedMotion={reducedMotion}
-                className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[#111111]"
+              />{' '}
+              technologies
+            </span>
+          }
+          description="Languages, frameworks, databases, and tools I use to build and ship web applications."
+          action={
+            editMode ? (
+              <button
+                type="button"
+                onClick={onAddGroup}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
-                Skills
-              </MaskedHeading>
-              <span className="text-xs text-[#6B6B65]">
-                <AnimatedCounter
-                  value={flattenedSkills.length}
-                  padZero
-                  reducedMotion={reducedMotion}
-                />{' '}
-                technologies
-              </span>
-            </div>
-            <p className="mt-3 text-base text-[#4B4B47] max-w-xl">
-              Core technologies across backend architecture, frontend interfaces, deployment tooling, and future AI work.
-            </p>
-          </div>
-
-          {editMode && (
-            <button
-              type="button"
-              onClick={onAddGroup}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              Add skill group
-            </button>
-          )}
-        </div>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                Add skill group
+              </button>
+            ) : undefined
+          }
+        />
 
         <SkillsMarquee skills={flattenedSkills} reducedMotion={reducedMotion} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {skillGroups.map((group, index) => (
             <motion.div
               key={group.id}
@@ -99,13 +95,16 @@ export function SkillsSection({
               }}
               className="bg-white border border-[#E5E3DA] rounded-xl p-6 flex flex-col"
             >
-              <h3 className="font-display text-xl font-normal tracking-tight text-[#111111] pb-4 border-b border-[#E5E3DA]">
+              <h3 className="font-display text-xl font-medium tracking-tight text-[#111111] pb-4 border-b border-[#E5E3DA]">
                 {group.category}
               </h3>
 
-              <ul className="mt-5 space-y-2.5 text-sm text-[#4B4B47] flex-1">
+              <ul className="mt-5 flex flex-wrap gap-2 flex-1 content-start">
                 {group.items.map((skill, idx) => (
-                  <li key={`${group.id}-${idx}`} className="leading-snug">
+                  <li
+                    key={`${group.id}-${idx}`}
+                    className="font-mono text-xs text-[#111111] bg-[#F3F2EC] border border-[#E5E3DA] rounded-full px-3 py-1 leading-snug"
+                  >
                     {skill}
                   </li>
                 ))}
@@ -147,7 +146,7 @@ export function SkillsSection({
                       type="button"
                       onClick={() => onDeleteGroup(group)}
                       aria-label={`Delete ${group.category} skill group`}
-                      className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-[#991B1B] border border-[#991B1B]/25 rounded hover:border-[#991B1B]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-[#991B1B] border border-[#991B1B]/25 rounded hover:border-[#991B1B]"
                     >
                       <Trash2 className="w-3 h-3" aria-hidden="true" />
                     </button>

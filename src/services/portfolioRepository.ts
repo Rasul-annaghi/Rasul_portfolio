@@ -78,6 +78,7 @@ export interface PortfolioRepository {
     onError: (err: Error) => void
   ): Unsubscribe;
   seedDatabaseIfEmpty(): Promise<boolean>;
+  replaceDatabaseWithSeed(): Promise<void>;
   saveProfile(profile: Omit<SiteProfile, 'id'>): Promise<void>;
   saveProject(project: Omit<ProjectItem, 'id'>, id?: string): Promise<string>;
   deleteProject(id: string): Promise<void>;
@@ -97,7 +98,7 @@ export interface PortfolioRepository {
   submitContactMessage(input: ContactFormInput): Promise<void>;
   markContactMessageStatus(id: string, status: 'unread' | 'read'): Promise<void>;
   deleteContactMessage(id: string): Promise<void>;
-  uploadImage(file: File, folder: 'projects' | 'certificates'): Promise<string>;
+  uploadImage(file: File, folder: 'projects' | 'certificates' | 'profile'): Promise<string>;
 }
 
 const ORDERED_QUERY = (collectionName: string) =>
@@ -127,6 +128,15 @@ class FirestorePortfolioRepository implements PortfolioRepository {
           university: String(d.university ?? ''),
           focus: String(d.focus ?? ''),
           longTermInterest: String(d.longTermInterest ?? ''),
+          languages:
+            'languages' in d ? String(d.languages ?? '') : SEED_PROFILE.languages,
+          contactHeadline:
+            'contactHeadline' in d
+              ? String(d.contactHeadline ?? '')
+              : SEED_PROFILE.contactHeadline,
+          photoUrl:
+            'photoUrl' in d ? String(d.photoUrl ?? '') : SEED_PROFILE.photoUrl,
+          cvUrl: String(d.cvUrl ?? '').trim() || SEED_PROFILE.cvUrl,
           email: String(d.email ?? ''),
           githubUrl: String(d.githubUrl ?? ''),
           githubUsername:
@@ -171,6 +181,7 @@ class FirestorePortfolioRepository implements PortfolioRepository {
             highlights: Array.isArray(d.highlights) ? d.highlights.map(String) : [],
             liveUrl: String(d.liveUrl ?? ''),
             githubUrl: String(d.githubUrl ?? ''),
+            featured: Boolean(d.featured),
             order: Number(d.order ?? 0),
           };
         });
@@ -235,6 +246,7 @@ class FirestorePortfolioRepository implements PortfolioRepository {
             title: String(d.title ?? ''),
             organization: String(d.organization ?? ''),
             date: String(d.date ?? ''),
+            result: String(d.result ?? ''),
             description: String(d.description ?? ''),
             isPlaceholder: Boolean(d.isPlaceholder),
             order: Number(d.order ?? 0),
@@ -269,6 +281,7 @@ class FirestorePortfolioRepository implements PortfolioRepository {
             period: String(d.period ?? ''),
             location: String(d.location ?? ''),
             description: String(d.description ?? ''),
+            bullets: Array.isArray(d.bullets) ? d.bullets.map(String) : [],
             isPlaceholder: Boolean(d.isPlaceholder),
             order: Number(d.order ?? 0),
           };
@@ -297,7 +310,7 @@ class FirestorePortfolioRepository implements PortfolioRepository {
           const d = docSnap.data();
           return {
             id: docSnap.id,
-            category: d.category as SkillGroupItem['category'],
+            category: String(d.category ?? ''),
             items: Array.isArray(d.items) ? d.items.map(String) : [],
             order: Number(d.order ?? 0),
           };
@@ -451,6 +464,102 @@ class FirestorePortfolioRepository implements PortfolioRepository {
       return false;
     } catch (error) {
       handleFirestoreError(error, OperationType.WRITE, 'seed');
+    }
+  }
+
+  /**
+   * Atomically replaces portfolio collections with SEED_* data (deleting stale/placeholder docs
+   * and preserving immutable createdAt on matching doc IDs). Never touches contactMessages.
+   */
+  async replaceDatabaseWithSeed(): Promise<void> {
+    try {
+      const profileRef = doc(db, 'siteProfile', 'main');
+      const [
+        profileSnap,
+        projectsSnap,
+        certsSnap,
+        achSnap,
+        expSnap,
+        skillsSnap,
+      ] = await Promise.all([
+        getDoc(profileRef),
+        getDocs(ORDERED_QUERY('projects')),
+        getDocs(ORDERED_QUERY('certificates')),
+        getDocs(ORDERED_QUERY('achievements')),
+        getDocs(ORDERED_QUERY('experiences')),
+        getDocs(ORDERED_QUERY('skillGroups')),
+      ]);
+
+      const batch = writeBatch(db);
+
+      const { id: _id, ...profileData } = SEED_PROFILE;
+      const cleanProfile = sanitizeProfilePayload(profileData);
+      if (profileSnap.exists()) {
+        batch.update(profileRef, {
+          ...cleanProfile,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        batch.set(profileRef, {
+          ...cleanProfile,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+
+      const replaceCollection = <T extends { id: string }>(
+        collectionName: string,
+        existingSnap: typeof projectsSnap,
+        seedItems: T[],
+        sanitize: (item: Omit<T, 'id'>) => Record<string, unknown>
+      ) => {
+        const existingIds = new Set(existingSnap.docs.map((d) => d.id));
+        const seedIds = new Set(seedItems.map((i) => i.id));
+
+        for (const docSnap of existingSnap.docs) {
+          if (!seedIds.has(docSnap.id)) {
+            batch.delete(doc(db, collectionName, docSnap.id));
+          }
+        }
+
+        for (const item of seedItems) {
+          const { id, ...rest } = item;
+          const clean = sanitize(rest as Omit<T, 'id'>);
+          const refDoc = doc(db, collectionName, id);
+          if (existingIds.has(id)) {
+            batch.update(refDoc, {
+              ...clean,
+              updatedAt: serverTimestamp(),
+            });
+          } else {
+            batch.set(refDoc, {
+              ...clean,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+          }
+        }
+      };
+
+      replaceCollection('projects', projectsSnap, SEED_PROJECTS, (r) =>
+        sanitizeProjectPayload(r)
+      );
+      replaceCollection('certificates', certsSnap, SEED_CERTIFICATES, (r) =>
+        sanitizeCertificatePayload(r)
+      );
+      replaceCollection('achievements', achSnap, SEED_ACHIEVEMENTS, (r) =>
+        sanitizeAchievementPayload(r)
+      );
+      replaceCollection('experiences', expSnap, SEED_EXPERIENCES, (r) =>
+        sanitizeExperiencePayload(r)
+      );
+      replaceCollection('skillGroups', skillsSnap, SEED_SKILL_GROUPS, (r) =>
+        sanitizeSkillGroupPayload(r)
+      );
+
+      await batch.commit();
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, 'replace-seed');
     }
   }
 
@@ -708,7 +817,10 @@ class FirestorePortfolioRepository implements PortfolioRepository {
     }
   }
 
-  async uploadImage(file: File, folder: 'projects' | 'certificates'): Promise<string> {
+  async uploadImage(
+    file: File,
+    folder: 'projects' | 'certificates' | 'profile'
+  ): Promise<string> {
     if (!file.type.startsWith('image/')) {
       throw new Error('Please choose a valid image file (PNG, JPG, or WebP).');
     }

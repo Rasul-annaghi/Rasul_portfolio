@@ -1,10 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'motion/react';
-import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Github, Linkedin, Mail } from 'lucide-react';
 import type { ContactFormInput, SiteProfile } from '../types/portfolio';
 import { isSafeExternalUrl, validateContactForm } from '../utils/portfolioLogic';
 import { MagneticButton } from './MagneticButton';
-import { MaskedHeading } from './MaskedHeading';
+import { SectionHeader } from './SectionHeader';
 
 interface ContactSectionProps {
   profile: SiteProfile;
@@ -26,6 +26,8 @@ export function ContactSection({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+
+  const headline = profile.contactHeadline.trim() || 'Let’s build something together.';
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,60 +60,73 @@ export function ContactSection({
   }
 
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="py-20 sm:py-28">
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="py-20 sm:py-28 bg-[#F3F2EC]/60 bg-pattern-diagonal"
+    >
       <div className="max-w-6xl mx-auto px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           <div className="lg:col-span-5">
-            <MaskedHeading
-              id="contact-heading"
+            <SectionHeader
+              sectionNumber="08"
+              eyebrow="Contact"
+              title={headline}
+              headingId="contact-heading"
+              layout="stacked"
+              surface="subtle"
               reducedMotion={reducedMotion}
-              className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[#111111]"
-            >
-              Contact
-            </MaskedHeading>
-            <p className="mt-4 text-base text-[#4B4B47] leading-relaxed max-w-md">
-              Open to backend and full-stack internships, engineering collaborations, and conversations around AI products.
-            </p>
+            />
 
-            <div className="mt-8 pt-8 border-t border-[#E5E3DA] space-y-4">
-              <div>
-                <span className="block text-xs text-[#6B6B65] mb-1">Email</span>
-                <a
-                  href={`mailto:${profile.email}`}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111111] hover:text-[#1D4ED8] underline-offset-4 hover:underline transition-colors"
-                >
-                  {profile.email}
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              </div>
+            <div className="mt-8 pt-8 border-t border-[#E5E3DA] space-y-5">
+              {profile.email.trim() && (
+                <div>
+                  <span className="section-eyebrow block mb-2">Direct email</span>
+                  <a
+                    href={`mailto:${profile.email.trim()}`}
+                    className="inline-flex items-center gap-2 text-base sm:text-lg font-medium text-[#111111] hover:text-[#1D4ED8] border-b-2 border-[#1D4ED8]/40 hover:border-[#1D4ED8] pb-0.5 transition-colors break-all"
+                  >
+                    <span>{profile.email.trim()}</span>
+                    <ArrowUpRight className="w-4 h-4 shrink-0 text-[#1D4ED8]" aria-hidden="true" />
+                  </a>
+                </div>
+              )}
 
-              <div className="flex flex-wrap items-center gap-6 pt-2">
-                {isSafeExternalUrl(profile.githubUrl) ? (
+              <div className="flex flex-wrap items-center gap-5 pt-2">
+                {isSafeExternalUrl(profile.githubUrl) && (
                   <a
                     href={profile.githubUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111111] hover:text-[#1D4ED8] underline-offset-4 hover:underline transition-colors"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-[#111111] hover:text-[#1D4ED8] transition-colors"
                   >
-                    GitHub
+                    <Github className="w-4 h-4" aria-hidden="true" />
+                    <span>GitHub</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
-                ) : (
-                  <span className="text-sm text-[#6B6B65]">GitHub · Link coming soon</span>
                 )}
 
-                {isSafeExternalUrl(profile.linkedinUrl) ? (
+                {isSafeExternalUrl(profile.linkedinUrl) && (
                   <a
                     href={profile.linkedinUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111111] hover:text-[#1D4ED8] underline-offset-4 hover:underline transition-colors"
+                    className="inline-flex items-center gap-2 text-sm font-medium text-[#111111] hover:text-[#1D4ED8] transition-colors"
                   >
-                    LinkedIn
+                    <Linkedin className="w-4 h-4" aria-hidden="true" />
+                    <span>LinkedIn</span>
                     <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </a>
-                ) : (
-                  <span className="text-sm text-[#6B6B65]">LinkedIn · Link coming soon</span>
+                )}
+
+                {profile.email.trim() && (
+                  <a
+                    href={`mailto:${profile.email.trim()}`}
+                    className="inline-flex items-center gap-2 text-sm font-medium text-[#111111] hover:text-[#1D4ED8] transition-colors"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    <span>Email</span>
+                  </a>
                 )}
               </div>
             </div>

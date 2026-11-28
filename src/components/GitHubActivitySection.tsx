@@ -21,7 +21,7 @@ import {
   type GitHubActivityState,
 } from '../services/githubService';
 import { AnimatedCounter } from './AnimatedCounter';
-import { MaskedHeading } from './MaskedHeading';
+import { SectionHeader } from './SectionHeader';
 
 interface GitHubActivitySectionProps {
   username: string;
@@ -299,37 +299,36 @@ export function GitHubActivitySection({
     <section
       id="github"
       aria-labelledby="github-heading"
-      className="py-20 sm:py-28 border-b border-[#E5E3DA]"
+      className="py-20 sm:py-28 bg-[#FAFAF7] border-b border-[#E5E3DA]"
     >
       <div className="max-w-6xl mx-auto px-6">
         {/* Section header */}
-        <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
-          <div>
-            <div className="flex flex-wrap items-baseline gap-4">
-              <MaskedHeading
-                id="github-heading"
-                reducedMotion={reducedMotion}
-                className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[#111111]"
+        <SectionHeader
+          sectionNumber="03"
+          eyebrow="Open source"
+          title="Live GitHub activity"
+          headingId="github-heading"
+          reducedMotion={reducedMotion}
+          className="mb-12"
+          meta={
+            data.contributions ? (
+              <span
+                data-testid="github-total-contributions"
+                className="text-xs sm:text-sm text-[#6B6B65]"
               >
-                Live GitHub activity
-              </MaskedHeading>
-              {data.contributions && (
-                <span
-                  data-testid="github-total-contributions"
-                  className="text-xs sm:text-sm text-[#6B6B65]"
-                >
-                  <AnimatedCounter
-                    value={data.contributions.totalContributions}
-                    reducedMotion={reducedMotion}
-                    className="text-[#111111] font-medium"
-                  />{' '}
-                  {data.contributions.totalContributions === 1
-                    ? 'contribution in the last year'
-                    : 'contributions in the last year'}
-                </span>
-              )}
-            </div>
-            <p className="mt-3 text-base text-[#4B4B47] max-w-xl">
+                <AnimatedCounter
+                  value={data.contributions.totalContributions}
+                  reducedMotion={reducedMotion}
+                  className="text-[#111111] font-medium"
+                />{' '}
+                {data.contributions.totalContributions === 1
+                  ? 'contribution in the last year'
+                  : 'contributions in the last year'}
+              </span>
+            ) : undefined
+          }
+          description={
+            <>
               Real-time commits, repository updates, and contribution cadence from{' '}
               <a
                 href={endpoints.profileUrl}
@@ -340,33 +339,34 @@ export function GitHubActivitySection({
                 @{endpoints.username || 'github'}
               </a>
               .
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            {editMode && (
-              <button
-                type="button"
-                onClick={onEditGitHubSettings}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1D4ED8] bg-white border border-[#1D4ED8]/30 hover:border-[#1D4ED8] rounded-lg transition-colors whitespace-nowrap shrink-0"
-              >
-                <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                Edit GitHub settings
-              </button>
-            )}
-            {!allFailed && (
-              <a
-                href={endpoints.profileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-[#111111] bg-white border border-[#CFCCC0] hover:border-[#111111] rounded-lg transition-colors whitespace-nowrap shrink-0"
-              >
-                View my GitHub
-                <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-            )}
-          </div>
-        </div>
+            </>
+          }
+          action={
+            <div className="flex flex-wrap items-center gap-3">
+              {editMode && (
+                <button
+                  type="button"
+                  onClick={onEditGitHubSettings}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-[#1D4ED8] bg-white border border-[#1D4ED8]/30 hover:border-[#1D4ED8] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                >
+                  <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                  Edit GitHub settings
+                </button>
+              )}
+              {!allFailed && (
+                <a
+                  href={endpoints.profileUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-[#111111] bg-white border border-[#CFCCC0] hover:border-[#111111] rounded-lg transition-colors whitespace-nowrap shrink-0"
+                >
+                  View my GitHub
+                  <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          }
+        />
 
         {/* Complete fallback when all endpoints fail */}
         {allFailed ? (

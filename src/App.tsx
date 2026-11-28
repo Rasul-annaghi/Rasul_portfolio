@@ -106,6 +106,7 @@ export default function App() {
     item: SkillGroupItem | null;
   }>({ open: false, item: null });
   const [inboxOpen, setInboxOpen] = useState(false);
+  const [confirmSeedOpen, setConfirmSeedOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -122,6 +123,7 @@ export default function App() {
       editingExperience.open ||
       editingSkillGroup.open ||
       inboxOpen ||
+      confirmSeedOpen ||
       deleteTarget
   );
 
@@ -244,18 +246,17 @@ export default function App() {
     }
   }
 
-  async function handleManualSeed() {
+  async function handleConfirmReplaceSeed() {
     if (!isAdmin) return;
     setIsSeeding(true);
     try {
-      const seeded = await portfolioRepository.seedDatabaseIfEmpty();
-      setNotice(
-        seeded
-          ? 'Empty sections were populated in Firestore.'
-          : 'All sections already contain saved database records.'
-      );
+      await portfolioRepository.replaceDatabaseWithSeed();
+      setConfirmSeedOpen(false);
+      setNotice('Firestore synced with real portfolio seed data (old placeholders replaced).');
     } catch {
-      setNotice('Unable to seed database right now.');
+      setNotice(
+        'Unable to sync seed data. Confirm the updated firestore.rules have been published in Firebase Console.'
+      );
     } finally {
       setIsSeeding(false);
     }
@@ -319,6 +320,7 @@ export default function App() {
 
             <Navbar
               ownerName={profile.name}
+              cvUrl={profile.cvUrl}
               isSignedIn={Boolean(user)}
               isAdmin={isAdmin}
               editMode={activeEditMode}
@@ -337,7 +339,7 @@ export default function App() {
                 onToggleEditMode={() => setEditMode((prev) => !prev)}
                 onEditProfile={() => setEditingProfile(true)}
                 onOpenInbox={() => setInboxOpen(true)}
-                onSeedMissing={handleManualSeed}
+                onSeedMissing={() => setConfirmSeedOpen(true)}
               />
             )}
 
@@ -399,18 +401,16 @@ export default function App() {
                 onEditGitHubSettings={() => setEditingProfile(true)}
               />
 
-              <CertificatesSection
-                certificates={certificates}
+              <ExperienceSection
+                experiences={experiences}
                 editMode={activeEditMode}
-                allowFinePointerEffects={allowFinePointerEffects}
                 reducedMotion={reducedMotion}
-                onSelectCertificate={setSelectedCertificate}
-                onAddCertificate={() => setEditingCertificate({ open: true, item: null })}
-                onEditCertificate={(item) => setEditingCertificate({ open: true, item })}
-                onDeleteCertificate={(item) => setDeleteTarget({ kind: 'certificate', item })}
-                onReorderCertificate={(index, direction) => {
-                  const reordered = reorderItems(certificates, index, direction);
-                  void portfolioRepository.reorderCertificates(reordered);
+                onAdd={() => setEditingExperience({ open: true, item: null })}
+                onEdit={(item) => setEditingExperience({ open: true, item })}
+                onDelete={(item) => setDeleteTarget({ kind: 'experience', item })}
+                onReorder={(index, direction) => {
+                  const reordered = reorderItems(experiences, index, direction);
+                  void portfolioRepository.reorderExperiences(reordered);
                 }}
               />
 
@@ -427,16 +427,18 @@ export default function App() {
                 }}
               />
 
-              <ExperienceSection
-                experiences={experiences}
+              <CertificatesSection
+                certificates={certificates}
                 editMode={activeEditMode}
+                allowFinePointerEffects={allowFinePointerEffects}
                 reducedMotion={reducedMotion}
-                onAdd={() => setEditingExperience({ open: true, item: null })}
-                onEdit={(item) => setEditingExperience({ open: true, item })}
-                onDelete={(item) => setDeleteTarget({ kind: 'experience', item })}
-                onReorder={(index, direction) => {
-                  const reordered = reorderItems(experiences, index, direction);
-                  void portfolioRepository.reorderExperiences(reordered);
+                onSelectCertificate={setSelectedCertificate}
+                onAddCertificate={() => setEditingCertificate({ open: true, item: null })}
+                onEditCertificate={(item) => setEditingCertificate({ open: true, item })}
+                onDeleteCertificate={(item) => setDeleteTarget({ kind: 'certificate', item })}
+                onReorderCertificate={(index, direction) => {
+                  const reordered = reorderItems(certificates, index, direction);
+                  void portfolioRepository.reorderCertificates(reordered);
                 }}
               />
 
@@ -479,6 +481,7 @@ export default function App() {
               <ProfileEditorModal
                 profile={profile}
                 onSave={(data) => portfolioRepository.saveProfile(data)}
+                onUploadPhoto={(file) => portfolioRepository.uploadImage(file, 'profile')}
                 onClose={() => setEditingProfile(false)}
               />
             )}
@@ -562,6 +565,19 @@ export default function App() {
                 busy={deleting}
                 onCancel={() => setDeleteTarget(null)}
                 onConfirm={() => void handleConfirmDelete()}
+              />
+            )}
+
+            {isAdmin && (
+              <ConfirmModal
+                open={confirmSeedOpen}
+                title="Replace Firestore with real seed data?"
+                description="This replaces existing profile, projects, experience, achievements, certifications, and skills with the migrated portfolio seed data and deletes old placeholder documents. Visitor contact messages are preserved."
+                confirmLabel="Replace & sync"
+                busyLabel="Syncing..."
+                busy={isSeeding}
+                onCancel={() => setConfirmSeedOpen(false)}
+                onConfirm={() => void handleConfirmReplaceSeed()}
               />
             )}
           </div>

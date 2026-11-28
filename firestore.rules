@@ -37,10 +37,22 @@ service cloud.firestore {
       return val is string && val.size() <= maxLen;
     }
 
+    function isValidRelativeOrHttpsUrl(val, maxLen) {
+      return val is string
+        && val.size() <= maxLen
+        && (val == '' || val.matches('^(/[^/].*|https://.+)'));
+    }
+
     function isValidStringArray(arr, maxLen) {
       return arr is list
         && arr.size() <= maxLen
         && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= 160));
+    }
+
+    function isValidBoundedStringArray(arr, maxLen, maxItemLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
     }
 
     // Entity Validation Blueprints (synchronized with firebase-blueprint.json)
@@ -54,7 +66,8 @@ service cloud.firestore {
           'name', 'role', 'heroIntro', 'aboutBio', 'location',
           'university', 'focus', 'longTermInterest', 'email',
           'githubUrl', 'githubUsername', 'featuredRepoNames',
-          'linkedinUrl', 'createdAt', 'updatedAt'
+          'linkedinUrl', 'photoUrl', 'cvUrl', 'languages',
+          'contactHeadline', 'createdAt', 'updatedAt'
         ])
         && isValidString(data.name, 1, 80)
         && isValidString(data.role, 1, 140)
@@ -73,6 +86,10 @@ service cloud.firestore {
         ))
         && (!('featuredRepoNames' in data) || isValidStringArray(data.featuredRepoNames, 6))
         && isValidOptionalUrl(data.linkedinUrl, 300)
+        && (!('photoUrl' in data) || isValidRelativeOrHttpsUrl(data.photoUrl, 1000))
+        && (!('cvUrl' in data) || isValidRelativeOrHttpsUrl(data.cvUrl, 400))
+        && (!('languages' in data) || isValidString(data.languages, 0, 160))
+        && (!('contactHeadline' in data) || isValidString(data.contactHeadline, 0, 160))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -86,7 +103,7 @@ service cloud.firestore {
         && data.keys().hasOnly([
           'title', 'summary', 'description', 'role', 'year',
           'imageUrl', 'tags', 'highlights', 'liveUrl', 'githubUrl',
-          'order', 'createdAt', 'updatedAt'
+          'featured', 'order', 'createdAt', 'updatedAt'
         ])
         && isValidString(data.title, 1, 140)
         && isValidString(data.summary, 1, 360)
@@ -98,6 +115,7 @@ service cloud.firestore {
         && isValidStringArray(data.highlights, 8)
         && isValidOptionalUrl(data.liveUrl, 400)
         && isValidOptionalUrl(data.githubUrl, 400)
+        && (!('featured' in data) || data.featured is bool)
         && data.order is number && data.order >= 0 && data.order <= 10000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -131,12 +149,13 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'title', 'organization', 'date', 'description',
-          'isPlaceholder', 'order', 'createdAt', 'updatedAt'
+          'result', 'isPlaceholder', 'order', 'createdAt', 'updatedAt'
         ])
         && isValidString(data.title, 1, 160)
         && isValidString(data.organization, 1, 140)
         && isValidString(data.date, 1, 40)
         && isValidString(data.description, 1, 1000)
+        && (!('result' in data) || isValidString(data.result, 0, 80))
         && data.isPlaceholder is bool
         && data.order is number && data.order >= 0 && data.order <= 10000
         && data.createdAt is timestamp
@@ -150,13 +169,15 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'role', 'organization', 'period', 'location', 'description',
-          'isPlaceholder', 'order', 'createdAt', 'updatedAt'
+          'bullets', 'isPlaceholder', 'order', 'createdAt', 'updatedAt'
         ])
         && isValidString(data.role, 1, 160)
         && isValidString(data.organization, 1, 140)
         && isValidString(data.period, 1, 60)
         && isValidString(data.location, 0, 120)
-        && isValidString(data.description, 1, 1200)
+        && isValidString(data.description, 0, 1200)
+        && (data.description.size() > 0 || ('bullets' in data && data.bullets.size() > 0))
+        && (!('bullets' in data) || isValidBoundedStringArray(data.bullets, 8, 300))
         && data.isPlaceholder is bool
         && data.order is number && data.order >= 0 && data.order <= 10000
         && data.createdAt is timestamp
@@ -166,7 +187,7 @@ service cloud.firestore {
     function isValidSkillGroup(data) {
       return data.keys().hasAll(['category', 'items', 'order', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['category', 'items', 'order', 'createdAt', 'updatedAt'])
-        && data.category in ['Backend', 'Frontend', 'Tools', 'AI']
+        && isValidString(data.category, 1, 80)
         && isValidStringArray(data.items, 20)
         && data.order is number && data.order >= 0 && data.order <= 100
         && data.createdAt is timestamp
@@ -203,7 +224,8 @@ service cloud.firestore {
           'name', 'role', 'heroIntro', 'aboutBio', 'location',
           'university', 'focus', 'longTermInterest', 'email',
           'githubUrl', 'githubUsername', 'featuredRepoNames',
-          'linkedinUrl', 'updatedAt'
+          'linkedinUrl', 'photoUrl', 'cvUrl', 'languages',
+          'contactHeadline', 'updatedAt'
         ]);
       allow delete: if isAdmin() && isValidId(profileId) && profileId == 'main';
     }
@@ -227,7 +249,7 @@ service cloud.firestore {
           || incoming().diff(existing()).affectedKeys().hasOnly([
             'title', 'summary', 'description', 'role', 'year',
             'imageUrl', 'tags', 'highlights', 'liveUrl', 'githubUrl',
-            'order', 'updatedAt'
+            'featured', 'order', 'updatedAt'
           ])
         );
       allow delete: if isAdmin() && isValidId(projectId);
@@ -275,7 +297,7 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly(['order', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly([
             'title', 'organization', 'date', 'description',
-            'isPlaceholder', 'order', 'updatedAt'
+            'result', 'isPlaceholder', 'order', 'updatedAt'
           ])
         );
       allow delete: if isAdmin() && isValidId(achievementId);
@@ -299,7 +321,7 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly(['order', 'updatedAt'])
           || incoming().diff(existing()).affectedKeys().hasOnly([
             'role', 'organization', 'period', 'location', 'description',
-            'isPlaceholder', 'order', 'updatedAt'
+            'bullets', 'isPlaceholder', 'order', 'updatedAt'
           ])
         );
       allow delete: if isAdmin() && isValidId(experienceId);

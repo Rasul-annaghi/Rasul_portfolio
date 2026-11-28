@@ -5,12 +5,13 @@ import type { CertificateItem } from '../types/portfolio';
 import {
   filterCertificates,
   getCertificateFilterOptions,
+  getInitials,
   isSafeExternalUrl,
 } from '../utils/portfolioLogic';
 import { computeTiltTransform } from '../utils/motionMath';
 import { AnimatedCounter } from './AnimatedCounter';
-import { MaskedHeading } from './MaskedHeading';
 import { ParallaxImage } from './ParallaxImage';
+import { SectionHeader } from './SectionHeader';
 
 interface CertificatesSectionProps {
   certificates: CertificateItem[];
@@ -65,6 +66,8 @@ function CertificateCard({
   const glareBg = useMotionTemplate`radial-gradient(280px circle at ${glareX}% ${glareY}%, rgba(255, 255, 255, 0.52), rgba(29, 78, 216, 0.05) 45%, transparent 75%)`;
 
   const enableTilt = allowFinePointerEffects && !editMode;
+  const hasImage = Boolean(cert.imageUrl.trim());
+  const initials = getInitials(cert.issuer || cert.title);
 
   return (
     <motion.article
@@ -117,70 +120,87 @@ function CertificateCard({
           />
         )}
 
-        <button
-          type="button"
-          onClick={onSelect}
-          aria-label={`Inspect ${cert.title}`}
-          data-cursor-label={editMode ? undefined : 'Inspect'}
-          className="text-left block w-full border-b border-[#E5E3DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-inset"
-        >
-          <motion.div layoutId={reducedMotion ? undefined : `cert-image-${cert.id}`}>
-            <ParallaxImage
-              src={cert.imageUrl}
-              alt={`${cert.title} credential preview`}
-              fallbackTitle={cert.title}
-              enabled={!reducedMotion}
-              hoverZoom={!reducedMotion}
-            />
-          </motion.div>
-        </button>
+        {hasImage ? (
+          <button
+            type="button"
+            onClick={onSelect}
+            aria-label={`Inspect ${cert.title}`}
+            data-cursor-label={editMode ? undefined : 'Inspect'}
+            className="text-left block w-full border-b border-[#E5E3DA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D4ED8] focus-visible:ring-inset"
+          >
+            <motion.div layoutId={reducedMotion ? undefined : `cert-image-${cert.id}`}>
+              <ParallaxImage
+                src={cert.imageUrl}
+                alt={`${cert.title} credential preview`}
+                fallbackTitle={cert.title}
+                enabled={!reducedMotion}
+                hoverZoom={!reducedMotion}
+              />
+            </motion.div>
+          </button>
+        ) : null}
 
         <div className="p-6 flex flex-col flex-1 relative z-10">
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B6B65] tabular-nums mb-2">
-            <span>{cert.category}</span>
-            <span aria-hidden="true">·</span>
-            <span>{cert.date}</span>
-            {cert.isPlaceholder && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-[#1D4ED8] font-medium">Placeholder</span>
-              </>
+          <div className="flex items-start gap-4">
+            {!hasImage && (
+              <div
+                aria-hidden="true"
+                className="w-12 h-12 rounded-xl border border-[#E5E3DA] bg-[#F3F2EC] shrink-0 flex items-center justify-center font-display font-bold text-base text-[#111111]"
+              >
+                {initials}
+              </div>
             )}
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#6B6B65] font-mono tabular-nums mb-2">
+                <span>{cert.category}</span>
+                <span aria-hidden="true">·</span>
+                <span>{cert.date}</span>
+                {cert.isPlaceholder && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-sans text-[#1D4ED8] font-medium">Placeholder</span>
+                  </>
+                )}
+              </div>
+
+              <h3 className="font-display text-xl font-medium tracking-tight text-[#111111] leading-snug">
+                <button
+                  type="button"
+                  onClick={onSelect}
+                  data-cursor-label={editMode ? undefined : 'Inspect'}
+                  className="text-left hover:text-[#1D4ED8] transition-colors"
+                >
+                  {cert.title}
+                </button>
+              </h3>
+
+              <p className="mt-2 text-sm text-[#4B4B47]">{cert.issuer}</p>
+            </div>
           </div>
 
-          <h3 className="font-display text-xl font-normal tracking-tight text-[#111111] leading-snug">
-            <button
-              type="button"
-              onClick={onSelect}
-              data-cursor-label={editMode ? undefined : 'Inspect'}
-              className="text-left hover:text-[#1D4ED8] transition-colors"
-            >
-              {cert.title}
-            </button>
-          </h3>
-
-          <p className="mt-2 text-sm text-[#4B4B47] flex-1">{cert.issuer}</p>
-
-          <div className="mt-5 pt-4 border-t border-[#E5E3DA] flex items-center justify-between gap-3">
-            {isSafeExternalUrl(cert.credentialUrl) ? (
-              <a
-                href={cert.credentialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D4ED8] hover:text-[#1E40AF] underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
-              >
-                View credential
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={onSelect}
-                className="text-xs font-medium text-[#4B4B47] hover:text-[#1D4ED8] transition-colors"
-              >
-                Preview certificate
-              </button>
-            )}
+          <div className="mt-auto pt-5">
+            <div className="pt-4 border-t border-[#E5E3DA] flex items-center justify-between gap-3">
+              {isSafeExternalUrl(cert.credentialUrl) ? (
+                <a
+                  href={cert.credentialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#1D4ED8] hover:text-[#1E40AF] underline-offset-4 hover:underline transition-colors whitespace-nowrap shrink-0"
+                >
+                  View credential
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onSelect}
+                  className="text-xs font-medium text-[#4B4B47] hover:text-[#1D4ED8] transition-colors"
+                >
+                  View details
+                </button>
+              )}
+            </div>
           </div>
 
           {editMode && (
@@ -278,55 +298,54 @@ export function CertificatesSection({
     return filterCertificates(byCategory, activeIssuer);
   }, [certificates, activeCategory, activeIssuer]);
 
+  const showFilters = categoryOptions.length > 2 || issuerOptions.length > 1;
+
   return (
     <section
       id="certificates"
       aria-labelledby="certificates-heading"
-      className="py-20 sm:py-28 border-b border-[#E5E3DA]"
+      className="py-20 sm:py-28 bg-[#F3F2EC]/70 bg-pattern-grid border-b border-[#E5E3DA]"
     >
       <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-wrap items-end justify-between gap-6 mb-8">
-          <div>
-            <div className="flex items-baseline gap-4">
-              <MaskedHeading
-                id="certificates-heading"
+        <SectionHeader
+          sectionNumber="06"
+          eyebrow="Credentials"
+          title="Certifications"
+          headingId="certificates-heading"
+          surface="subtle"
+          reducedMotion={reducedMotion}
+          className="mb-10"
+          meta={
+            <span className="text-xs text-[#6B6B65]">
+              <AnimatedCounter
+                value={visibleCertificates.length}
+                padZero
                 reducedMotion={reducedMotion}
-                className="font-display text-3xl sm:text-4xl font-normal tracking-tight text-[#111111]"
+              />{' '}
+              {visibleCertificates.length === 1 ? 'credential' : 'credentials'}
+            </span>
+          }
+          description="Completed coursework and verified credentials."
+          action={
+            editMode ? (
+              <button
+                type="button"
+                onClick={onAddCertificate}
+                className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0"
               >
-                Certificates
-              </MaskedHeading>
-              <span className="text-xs text-[#6B6B65]">
-                <AnimatedCounter
-                  value={visibleCertificates.length}
-                  padZero
-                  reducedMotion={reducedMotion}
-                />{' '}
-                {visibleCertificates.length === 1 ? 'credential' : 'credentials'}
-              </span>
-            </div>
-            <p className="mt-3 text-base text-[#4B4B47] max-w-xl">
-              Verified credentials and coursework. Filter by category or issuing organization.
-            </p>
-          </div>
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                Add certificate
+              </button>
+            ) : undefined
+          }
+        />
 
-          {editMode && (
-            <button
-              type="button"
-              onClick={onAddCertificate}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-[#1E40AF] rounded-lg transition-colors whitespace-nowrap shrink-0"
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              Add certificate
-            </button>
-          )}
-        </div>
-
-        {(categoryOptions.length > 1 || issuerOptions.length > 0) && (
+        {showFilters && (
           <div className="flex flex-wrap items-center justify-between gap-4 mb-10">
             <div
               role="group"
               aria-label="Filter certificates by category"
-              className="flex flex-wrap items-center gap-1 p-1 bg-[#F3F2EC] border border-[#E5E3DA] rounded-lg max-w-full"
+              className="flex flex-wrap items-center gap-1 p-1 bg-white border border-[#E5E3DA] rounded-lg max-w-full"
             >
               {categoryOptions.map((option) => {
                 const isActive = activeCategory === option.value;
@@ -344,7 +363,7 @@ export function CertificatesSection({
                       <motion.span
                         layoutId={reducedMotion ? undefined : 'cert-category-pill'}
                         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                        className="absolute inset-0 bg-white rounded-md shadow-xs"
+                        className="absolute inset-0 bg-[#F3F2EC] rounded-md"
                       />
                     )}
                     <span className="relative z-10">{option.label}</span>
@@ -353,7 +372,7 @@ export function CertificatesSection({
               })}
             </div>
 
-            {issuerOptions.length > 0 && (
+            {issuerOptions.length > 1 && (
               <div className="flex items-center gap-2.5">
                 <label
                   htmlFor="certificate-issuer-filter"
@@ -389,7 +408,9 @@ export function CertificatesSection({
           <motion.div
             layout={!reducedMotion}
             data-testid="certificates-grid"
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            className={`grid grid-cols-1 md:grid-cols-2 ${
+              visibleCertificates.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'
+            } gap-8`}
           >
             <AnimatePresence mode="popLayout">
               {visibleCertificates.map((cert, index) => {

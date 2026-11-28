@@ -19,4 +19,4 @@
 9. **Immutable `createdAt` Tampering**: Admin attempts to modify `createdAt` during an `update` on `/projects/p1` -> MUST FAIL (`PERMISSION_DENIED`).
 10. **PII Leak (`contactMessages` read)**: Non-admin or anonymous user attempts `get` or `list` on `/contactMessages` -> MUST FAIL (`PERMISSION_DENIED`).
 11. **Contact Message Status Spoofing**: Visitor attempts to `create` a contact message with `status: "read"` or extra shadow field `priority: "high"` -> MUST FAIL (`PERMISSION_DENIED`).
-12. **Invalid Skill Category Enum**: Admin attempts to `create` a `skillGroups` doc with `category: "Crypto"` outside `['Backend', 'Frontend', 'Tools', 'AI']` -> MUST FAIL (`PERMISSION_DENIED`).
+12. **Invalid Skill Category Length or URL Scheme**: Admin attempts to `create` a `skillGroups` doc with an empty or >80-char `category`, or sets `cvUrl`/`photoUrl` to `javascript:alert(1)` or `http://...` -> MUST FAIL (`PERMISSION_DENIED`).

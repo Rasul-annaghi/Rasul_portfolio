@@ -80,6 +80,28 @@
           "maxLength": 300,
           "description": "LinkedIn profile URL"
         },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": "^(|/[^/].*|https://.+)$",
+          "description": "Portrait photo path or HTTPS URL"
+        },
+        "cvUrl": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^(|/[^/].*|https://.+)$",
+          "description": "CV PDF path or HTTPS URL"
+        },
+        "languages": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Spoken languages fact shown in About"
+        },
+        "contactHeadline": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Contact section display headline"
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time",
@@ -156,6 +178,10 @@
         "githubUrl": {
           "type": "string",
           "maxLength": 400
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project is highlighted as featured"
         },
         "order": {
           "type": "number"
@@ -271,6 +297,11 @@
           "minLength": 1,
           "maxLength": 1000
         },
+        "result": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Placement or award badge (e.g. 5th Place, 3rd Place)"
+        },
         "isPlaceholder": {
           "type": "boolean"
         },
@@ -323,8 +354,11 @@
         },
         "description": {
           "type": "string",
-          "minLength": 1,
           "maxLength": 1200
+        },
+        "bullets": {
+          "type": "array",
+          "description": "Up to 8 bullet highlights (max 300 chars each)"
         },
         "isPlaceholder": {
           "type": "boolean"
@@ -355,12 +389,13 @@
     },
     "SkillGroup": {
       "title": "SkillGroup",
-      "description": "Grouped technical skills by Backend, Frontend, Tools, or AI.",
+      "description": "Grouped technical skills by category name (1-80 chars).",
       "type": "object",
       "properties": {
         "category": {
           "type": "string",
-          "enum": ["Backend", "Frontend", "Tools", "AI"]
+          "minLength": 1,
+          "maxLength": 80
         },
         "items": {
           "type": "array",

@@ -8,12 +8,12 @@ import {
   type ExperienceItem,
   type ProjectItem,
   type SiteProfile,
-  type SkillCategory,
   type SkillGroupItem,
 } from '../types/portfolio';
 
 const EMAIL_PATTERN = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const VALID_DOC_ID_PATTERN = /^[a-zA-Z0-9_-]{1,128}$/;
+const RELATIVE_OR_HTTPS_PATTERN = /^(\/[^/].*|https:\/\/.+)$/;
 
 export function isAdminEmail(
   email: string | null | undefined,
@@ -38,13 +38,25 @@ export function generateDocumentId(prefix: string): string {
 export function isSafeExternalUrl(url: string): boolean {
   const trimmed = url.trim();
   if (!trimmed) return false;
-  if (trimmed.startsWith('/')) return true;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
   try {
     const parsed = new URL(trimmed);
     return parsed.protocol === 'https:' || parsed.protocol === 'http:';
   } catch {
     return false;
   }
+}
+
+export function isValidRelativeOrHttpsUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  return RELATIVE_OR_HTTPS_PATTERN.test(trimmed);
+}
+
+export function sanitizeRelativeOrHttpsUrl(url: string, maxLen: number): string {
+  const trimmed = clampString(url ?? '', maxLen);
+  if (!trimmed) return '';
+  return RELATIVE_OR_HTTPS_PATTERN.test(trimmed) ? trimmed : '';
 }
 
 export function clampString(value: string, maxLen: number): string {
@@ -205,6 +217,17 @@ export function sanitizeFeaturedRepoNames(values: string[]): string[] {
     .slice(0, BLUEPRINT_LIMITS.profile.maxFeaturedRepos);
 }
 
+export function getInitials(name: string): string {
+  const words = name
+    .replace(/[·•|/\\–—-]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (words.length === 0) return 'RA';
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0]}${words[1][0]}`.toUpperCase();
+}
+
 export function sanitizeProfilePayload(profile: Omit<SiteProfile, 'id'>): Omit<SiteProfile, 'id'> {
   return {
     name: clampString(profile.name, BLUEPRINT_LIMITS.profile.name),
@@ -218,6 +241,13 @@ export function sanitizeProfilePayload(profile: Omit<SiteProfile, 'id'>): Omit<S
       profile.longTermInterest,
       BLUEPRINT_LIMITS.profile.longTermInterest
     ),
+    languages: clampString(profile.languages ?? '', BLUEPRINT_LIMITS.profile.languages),
+    contactHeadline: clampString(
+      profile.contactHeadline ?? '',
+      BLUEPRINT_LIMITS.profile.contactHeadline
+    ),
+    photoUrl: sanitizeRelativeOrHttpsUrl(profile.photoUrl ?? '', BLUEPRINT_LIMITS.profile.photoUrl),
+    cvUrl: sanitizeRelativeOrHttpsUrl(profile.cvUrl ?? '', BLUEPRINT_LIMITS.profile.cvUrl),
     email: clampString(profile.email, BLUEPRINT_LIMITS.profile.email),
     githubUrl: clampString(profile.githubUrl, BLUEPRINT_LIMITS.profile.url),
     githubUsername: sanitizeGitHubUsername(profile.githubUsername ?? ''),
@@ -248,6 +278,7 @@ export function sanitizeProjectPayload(
     ),
     liveUrl: clampString(project.liveUrl, BLUEPRINT_LIMITS.project.url),
     githubUrl: clampString(project.githubUrl, BLUEPRINT_LIMITS.project.url),
+    featured: Boolean(project.featured),
     order: Math.max(0, Math.min(10000, Math.floor(Number(project.order) || 0))),
   };
 }
@@ -277,6 +308,7 @@ export function sanitizeAchievementPayload(
       BLUEPRINT_LIMITS.achievement.organization
     ),
     date: clampString(achievement.date, BLUEPRINT_LIMITS.achievement.date),
+    result: clampString(achievement.result ?? '', BLUEPRINT_LIMITS.achievement.result),
     description: clampString(
       achievement.description,
       BLUEPRINT_LIMITS.achievement.description
@@ -301,19 +333,21 @@ export function sanitizeExperiencePayload(
       experience.description,
       BLUEPRINT_LIMITS.experience.description
     ),
+    bullets: clampStringList(
+      experience.bullets ?? [],
+      BLUEPRINT_LIMITS.experience.maxBullets,
+      BLUEPRINT_LIMITS.experience.maxBulletLength
+    ),
     isPlaceholder: Boolean(experience.isPlaceholder),
     order: Math.max(0, Math.min(10000, Math.floor(Number(experience.order) || 0))),
   };
 }
 
-const VALID_SKILL_CATEGORIES: SkillCategory[] = ['Backend', 'Frontend', 'Tools', 'AI'];
-
 export function sanitizeSkillGroupPayload(
   group: Omit<SkillGroupItem, 'id'>
 ): Omit<SkillGroupItem, 'id'> {
-  const category: SkillCategory = VALID_SKILL_CATEGORIES.includes(group.category)
-    ? group.category
-    : 'Backend';
+  const category =
+    clampString(group.category, BLUEPRINT_LIMITS.skillGroup.category) || 'General';
   return {
     category,
     items: clampStringList(

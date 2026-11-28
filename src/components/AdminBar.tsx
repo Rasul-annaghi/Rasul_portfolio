@@ -79,7 +79,7 @@ export function AdminBar({
             className="inline-flex items-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#4B4B47] bg-white border border-[#E5E3DA] hover:border-[#111111] hover:text-[#111111] rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isSeeding ? 'animate-spin' : ''}`} aria-hidden="true" />
-            {isSeeding ? 'Syncing...' : 'Seed empty sections'}
+            {isSeeding ? 'Syncing...' : 'Sync real seed data'}
           </button>
         </div>
       </div>
